@@ -4811,6 +4811,24 @@ jobs:
             echo "当前虚拟化补丁版本: ${VIRTUALIZATION_PATCHES_REF:-未启用}"
             echo "如果日期不同或相差过远则补丁失效、编译失败"
 
+      - name: Check the module ABI against the frozen KMI
+        if: inputs.source_mode != 'custom_git' && inputs.kernel_version == '5.10'
+        run: |
+          mapfile -t SYMVERS < <(find "$KERNEL_ROOT/out" -name '*.symvers' -size +0)
+          echo "${SYMVERS[@]}"
+          mkdir -p "$GITHUB_WORKSPACE/kmi"
+          for f in "${SYMVERS[@]}"; do cp "$f" "$GITHUB_WORKSPACE/kmi/"; done
+          find "$KERNEL_ROOT/out" -maxdepth 4 -name .config -exec cp {} "$GITHUB_WORKSPACE/kmi/kernel.config" \;
+          python3 "$GITHUB_WORKSPACE/.github/scripts/check-kmi.py" "$KERNEL_ROOT/common/android/abi_gki_aarch64.xml" "${SYMVERS[@]}"
+
+      - name: Upload the module ABI data
+        if: always() && inputs.source_mode != 'custom_git' && inputs.kernel_version == '5.10'
+        uses: actions/upload-artifact@v6
+        with:
+          name: kmi-${{ env.CONFIG }}
+          path: kmi/
+          if-no-files-found: ignore
+
       - name: 记录编译缓存统计
         id: compiler-stats
         continue-on-error: true
