@@ -1420,6 +1420,10 @@ jobs:
 
           for kernel_dir in candidates:
               print(f"检查 SukiSU/BakaSU SUSFS 源码目录: {kernel_dir}")
+              if variant == "BakaSU" and (kernel_dir / "feature/selinux_hide/selinux_hide_susfs.c").exists():
+                  # Current BakaSU follows upstream SUSFS by itself, the fixes below are for its old layout.
+                  print("BakaSU already supports SUSFS natively, skipping the old source fixes.")
+                  continue
               ksu_c = kernel_dir / "ksu.c"
               tree_text = "\n".join(
                   path.read_text(errors="ignore")
