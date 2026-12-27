@@ -282,7 +282,7 @@ jobs:
       use_kpm: false
       use_rekernel: ${{ inputs.use_rekernel || false }}
       supp_op: false
-      enable_susfs: false
+      enable_susfs: ${{ !inputs.cancel_susfs && inputs.kernelsu_variant != 'None' && inputs.kernelsu_variant != 'NyaSU' }}
       virtualization_support: ${{ inputs.virtualization_support || 'off' }}
       zram_full_algo: ${{ inputs.zram_full_algo || false }}
       zram_extra_algos: ${{ inputs.zram_extra_algos || '' }}

@@ -1,0 +1,75 @@
+name: Poco F5 Droidspaces
+
+# Kernel 5.10.236 (2025-05) with BakaSU, SUSFS, NTSync, virtualization support 678
+# and every option from the droidspaces-kernel-config repository.
+
+permissions:
+  contents: write
+  actions: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      config_repo:
+        description: "Repository with droidspaces.config and patches/"
+        required: true
+        type: string
+        default: "turf-reaction-coil/droidspaces-kernel-config"
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    outputs:
+      options: ${{ steps.read.outputs.options }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.config_repo }}
+          ref: main
+      - id: read
+        run: |
+          {
+            echo "options<<END_OF_OPTIONS"
+            grep -E '^(CONFIG_[A-Z0-9_]+=|# CONFIG_[A-Z0-9_]+ is not set)' droidspaces.config
+            echo "END_OF_OPTIONS"
+          } >> "$GITHUB_OUTPUT"
+
+  kernel:
+    needs: config
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+    with:
+      android_version: "android12"
+      kernel_version: "5.10"
+      sub_level: "236"
+      os_patch_level: "2025-05"
+      revision: "r1"
+      ksu_variant: "BakaSU"
+      ksu_branch: "Stable(标准)"
+      custom_ref: ""
+      version: ""
+      build_time: "Sun Dec 01 08:10:00 UTC 2024"
+      use_zram: false
+      use_bbg: false
+      use_ddk: false
+      use_ntsync: true
+      use_networking: false
+      use_kpm: false
+      use_rekernel: false
+      supp_op: false
+      enable_susfs: true
+      virtualization_support: "678"
+      zram_full_algo: false
+      zram_extra_algos: ""
+      kpm_password: ""
+      nyasu_modules: "https://github.com/${{ inputs.config_repo }}"
+      custom_kernel_options: ${{ needs.config.outputs.options }}
+      upload_aux_artifacts: true
+
+  manager:
+    uses: ./.github/workflows/get-manager.yml
+    secrets: inherit
+    with:
+      kernelsu_variant: "BakaSU"
+      ksu_branch: "Stable(标准)"
+      custom_ref: ""
