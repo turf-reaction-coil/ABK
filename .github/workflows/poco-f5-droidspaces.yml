@@ -71,5 +71,6 @@ jobs:
     secrets: inherit
     with:
       kernelsu_variant: "BakaSU"
-      ksu_branch: "Stable(标准)"
-      custom_ref: ""
+      # Same commit as root-providers/bakasu/module.prop, the manager and driver versions must match.
+      ksu_branch: "Custom(自定义)"
+      custom_ref: "177b01445693d697d8d0bfb03b9a07debbdd9053"
